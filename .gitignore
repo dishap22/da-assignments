@@ -1,2 +1,5 @@
 # virtual environment
 da/
+Assignment 2/Data/
+*.csv
+*.db
