@@ -1,305 +1,298 @@
 {
-  "_meta": {
-    "dataset": "M26_DA_A2_Part2.csv",
-    "description": "Hand-authored concept hierarchies for attribute-oriented induction. Level 0 is the raw column; each entry in 'levels' climbs one step. Categorical levels map child value -> parent value; numeric levels use inclusive [lo, hi, label] bins.",
-    "n_hierarchies": 7
+  "age": {
+    "base": "age",
+    "type": "numeric",
+    "levels": [
+      {
+        "name": "age_group",
+        "bins": [
+          [
+            0,
+            14,
+            "0-14"
+          ],
+          [
+            15,
+            24,
+            "15-24"
+          ],
+          [
+            25,
+            34,
+            "25-34"
+          ],
+          [
+            35,
+            44,
+            "35-44"
+          ],
+          [
+            45,
+            54,
+            "45-54"
+          ],
+          [
+            55,
+            64,
+            "55-64"
+          ],
+          [
+            65,
+            200,
+            "65+"
+          ]
+        ]
+      },
+      {
+        "name": "age_broad",
+        "map": {
+          "0-14": "Under 25",
+          "15-24": "Under 25",
+          "25-34": "Prime working age 25-44",
+          "35-44": "Prime working age 25-44",
+          "45-54": "Older working age 45-64",
+          "55-64": "Older working age 45-64",
+          "65+": "65+"
+        }
+      }
+    ]
   },
-  "hierarchies": {
-    "age": {
-      "base": "age",
-      "type": "numeric",
-      "levels": [
-        {
-          "name": "age_group",
-          "bins": [
-            [
-              0,
-              14,
-              "0-14"
-            ],
-            [
-              15,
-              24,
-              "15-24"
-            ],
-            [
-              25,
-              34,
-              "25-34"
-            ],
-            [
-              35,
-              44,
-              "35-44"
-            ],
-            [
-              45,
-              54,
-              "45-54"
-            ],
-            [
-              55,
-              64,
-              "55-64"
-            ],
-            [
-              65,
-              200,
-              "65+"
-            ]
+  "education": {
+    "base": "education",
+    "type": "categorical",
+    "levels": [
+      {
+        "name": "education_group",
+        "map": {
+          "Children": "Children",
+          "Less than 1st grade": "Elementary",
+          "1st 2nd 3rd or 4th grade": "Elementary",
+          "5th or 6th grade": "Elementary",
+          "7th and 8th grade": "Elementary",
+          "9th grade": "Some high school",
+          "10th grade": "Some high school",
+          "11th grade": "Some high school",
+          "12th grade no diploma": "Some high school",
+          "High school graduate": "High school graduate",
+          "Some college but no degree": "Some college / associate",
+          "Associates degree-academic program": "Some college / associate",
+          "Associates degree-occup /vocational": "Some college / associate",
+          "Bachelors degree(BA AB BS)": "Bachelors",
+          "Masters degree(MA MS MEng MEd MSW MBA)": "Advanced degree",
+          "Prof school degree (MD DDS DVM LLB JD)": "Advanced degree",
+          "Doctorate degree(PhD EdD)": "Advanced degree"
+        }
+      },
+      {
+        "name": "education_broad",
+        "map": {
+          "Children": "No high school diploma",
+          "Elementary": "No high school diploma",
+          "Some high school": "No high school diploma",
+          "High school graduate": "High school or some college",
+          "Some college / associate": "High school or some college",
+          "Bachelors": "College degree or higher",
+          "Advanced degree": "College degree or higher"
+        }
+      }
+    ]
+  },
+  "marital_status": {
+    "base": "marital_status",
+    "type": "categorical",
+    "levels": [
+      {
+        "name": "marital_group",
+        "map": {
+          "Married-civilian spouse present": "Married, spouse present",
+          "Married-A F spouse present": "Married, spouse present",
+          "Married-spouse absent": "Married, spouse absent",
+          "Separated": "Married, spouse absent",
+          "Divorced": "Formerly married",
+          "Widowed": "Formerly married",
+          "Never married": "Never married"
+        }
+      },
+      {
+        "name": "marital_broad",
+        "map": {
+          "Married, spouse present": "Married",
+          "Married, spouse absent": "Married",
+          "Formerly married": "Not married",
+          "Never married": "Not married"
+        }
+      }
+    ]
+  },
+  "class_of_worker": {
+    "base": "class_of_worker",
+    "type": "categorical",
+    "levels": [
+      {
+        "name": "worker_sector",
+        "map": {
+          "Federal government": "Government",
+          "State government": "Government",
+          "Local government": "Government",
+          "Private": "Private",
+          "Self-employed-incorporated": "Self-employed",
+          "Self-employed-not incorporated": "Self-employed",
+          "Without pay": "No paid work",
+          "Never worked": "No paid work",
+          "Not in universe": "Not in universe"
+        }
+      },
+      {
+        "name": "worker_broad",
+        "map": {
+          "Government": "Employed",
+          "Private": "Employed",
+          "Self-employed": "Employed",
+          "No paid work": "Not employed",
+          "Not in universe": "Not employed"
+        }
+      }
+    ]
+  },
+  "occupation_code_major": {
+    "base": "occupation_code_major",
+    "type": "categorical",
+    "levels": [
+      {
+        "name": "occupation_class",
+        "map": {
+          "Executive admin and managerial": "Managerial / professional",
+          "Professional specialty": "Managerial / professional",
+          "Technicians and related support": "Technical / sales / admin",
+          "Sales": "Technical / sales / admin",
+          "Adm support including clerical": "Technical / sales / admin",
+          "Private household services": "Service",
+          "Protective services": "Service",
+          "Other service": "Service",
+          "Precision production craft & repair": "Production / transport / labour",
+          "Machine operators assmblrs & inspctrs": "Production / transport / labour",
+          "Transportation and material moving": "Production / transport / labour",
+          "Handlers equip cleaners etc": "Production / transport / labour",
+          "Farming forestry and fishing": "Farming / forestry / fishing",
+          "Armed Forces": "Armed Forces",
+          "Not in universe": "Not in universe"
+        }
+      },
+      {
+        "name": "occupation_broad",
+        "map": {
+          "Managerial / professional": "White collar",
+          "Technical / sales / admin": "White collar",
+          "Service": "Service",
+          "Production / transport / labour": "Blue collar",
+          "Farming / forestry / fishing": "Blue collar",
+          "Armed Forces": "Armed Forces",
+          "Not in universe": "Not in universe"
+        }
+      }
+    ]
+  },
+  "industry_code_major": {
+    "base": "industry_code_major",
+    "type": "categorical",
+    "levels": [
+      {
+        "name": "industry_sector",
+        "map": {
+          "Agriculture": "Primary",
+          "Forestry and fisheries": "Primary",
+          "Mining": "Primary",
+          "Construction": "Construction",
+          "Manufacturing-durable goods": "Manufacturing",
+          "Manufacturing-nondurable goods": "Manufacturing",
+          "Transportation": "Transport / utilities",
+          "Communications": "Transport / utilities",
+          "Utilities and sanitary services": "Transport / utilities",
+          "Wholesale trade": "Trade",
+          "Retail trade": "Trade",
+          "Finance insurance and real estate": "Finance / real estate",
+          "Business and repair services": "Services",
+          "Other professional services": "Services",
+          "Personal services except private HH": "Services",
+          "Private household services": "Services",
+          "Entertainment": "Services",
+          "Hospital services": "Health / education / social",
+          "Medical except hospital": "Health / education / social",
+          "Education": "Health / education / social",
+          "Social services": "Health / education / social",
+          "Public administration": "Public administration",
+          "Armed Forces": "Armed Forces",
+          "Not in universe or children": "Not in universe"
+        }
+      },
+      {
+        "name": "industry_broad",
+        "map": {
+          "Primary": "Goods producing",
+          "Construction": "Goods producing",
+          "Manufacturing": "Goods producing",
+          "Transport / utilities": "Service producing",
+          "Trade": "Service producing",
+          "Finance / real estate": "Service producing",
+          "Services": "Service producing",
+          "Health / education / social": "Service producing",
+          "Public administration": "Government",
+          "Armed Forces": "Government",
+          "Not in universe": "Not in universe"
+        }
+      }
+    ]
+  },
+  "weeks_worked_in_year": {
+    "base": "weeks_worked_in_year",
+    "type": "numeric",
+    "levels": [
+      {
+        "name": "weeks_group",
+        "bins": [
+          [
+            0,
+            0,
+            "None"
+          ],
+          [
+            1,
+            13,
+            "1-13"
+          ],
+          [
+            14,
+            26,
+            "14-26"
+          ],
+          [
+            27,
+            39,
+            "27-39"
+          ],
+          [
+            40,
+            51,
+            "40-51"
+          ],
+          [
+            52,
+            52,
+            "Full year"
           ]
-        },
-        {
-          "name": "age_broad",
-          "map": {
-            "0-14": "Under 25",
-            "15-24": "Under 25",
-            "25-34": "Prime working age 25-44",
-            "35-44": "Prime working age 25-44",
-            "45-54": "Older working age 45-64",
-            "55-64": "Older working age 45-64",
-            "65+": "65+"
-          }
+        ]
+      },
+      {
+        "name": "weeks_broad",
+        "map": {
+          "None": "Did not work",
+          "1-13": "Part year",
+          "14-26": "Part year",
+          "27-39": "Part year",
+          "40-51": "Part year",
+          "Full year": "Full year"
         }
-      ]
-    },
-    "education": {
-      "base": "education",
-      "type": "categorical",
-      "levels": [
-        {
-          "name": "education_group",
-          "map": {
-            "Children": "Children",
-            "Less than 1st grade": "Elementary",
-            "1st 2nd 3rd or 4th grade": "Elementary",
-            "5th or 6th grade": "Elementary",
-            "7th and 8th grade": "Elementary",
-            "9th grade": "Some high school",
-            "10th grade": "Some high school",
-            "11th grade": "Some high school",
-            "12th grade no diploma": "Some high school",
-            "High school graduate": "High school graduate",
-            "Some college but no degree": "Some college / associate",
-            "Associates degree-academic program": "Some college / associate",
-            "Associates degree-occup /vocational": "Some college / associate",
-            "Bachelors degree(BA AB BS)": "Bachelors",
-            "Masters degree(MA MS MEng MEd MSW MBA)": "Advanced degree",
-            "Prof school degree (MD DDS DVM LLB JD)": "Advanced degree",
-            "Doctorate degree(PhD EdD)": "Advanced degree"
-          }
-        },
-        {
-          "name": "education_broad",
-          "map": {
-            "Children": "No high school diploma",
-            "Elementary": "No high school diploma",
-            "Some high school": "No high school diploma",
-            "High school graduate": "High school or some college",
-            "Some college / associate": "High school or some college",
-            "Bachelors": "College degree or higher",
-            "Advanced degree": "College degree or higher"
-          }
-        }
-      ]
-    },
-    "marital_status": {
-      "base": "marital_status",
-      "type": "categorical",
-      "levels": [
-        {
-          "name": "marital_group",
-          "map": {
-            "Married-civilian spouse present": "Married, spouse present",
-            "Married-A F spouse present": "Married, spouse present",
-            "Married-spouse absent": "Married, spouse absent",
-            "Separated": "Married, spouse absent",
-            "Divorced": "Formerly married",
-            "Widowed": "Formerly married",
-            "Never married": "Never married"
-          }
-        },
-        {
-          "name": "marital_broad",
-          "map": {
-            "Married, spouse present": "Married",
-            "Married, spouse absent": "Married",
-            "Formerly married": "Not married",
-            "Never married": "Not married"
-          }
-        }
-      ]
-    },
-    "class_of_worker": {
-      "base": "class_of_worker",
-      "type": "categorical",
-      "levels": [
-        {
-          "name": "worker_sector",
-          "map": {
-            "Federal government": "Government",
-            "State government": "Government",
-            "Local government": "Government",
-            "Private": "Private",
-            "Self-employed-incorporated": "Self-employed",
-            "Self-employed-not incorporated": "Self-employed",
-            "Without pay": "No paid work",
-            "Never worked": "No paid work",
-            "Not in universe": "Not in universe"
-          }
-        },
-        {
-          "name": "worker_broad",
-          "map": {
-            "Government": "Employed",
-            "Private": "Employed",
-            "Self-employed": "Employed",
-            "No paid work": "Not employed",
-            "Not in universe": "Not employed"
-          }
-        }
-      ]
-    },
-    "occupation_code_major": {
-      "base": "occupation_code_major",
-      "type": "categorical",
-      "levels": [
-        {
-          "name": "occupation_class",
-          "map": {
-            "Executive admin and managerial": "Managerial / professional",
-            "Professional specialty": "Managerial / professional",
-            "Technicians and related support": "Technical / sales / admin",
-            "Sales": "Technical / sales / admin",
-            "Adm support including clerical": "Technical / sales / admin",
-            "Private household services": "Service",
-            "Protective services": "Service",
-            "Other service": "Service",
-            "Precision production craft & repair": "Production / transport / labour",
-            "Machine operators assmblrs & inspctrs": "Production / transport / labour",
-            "Transportation and material moving": "Production / transport / labour",
-            "Handlers equip cleaners etc": "Production / transport / labour",
-            "Farming forestry and fishing": "Farming / forestry / fishing",
-            "Armed Forces": "Armed Forces",
-            "Not in universe": "Not in universe"
-          }
-        },
-        {
-          "name": "occupation_broad",
-          "map": {
-            "Managerial / professional": "White collar",
-            "Technical / sales / admin": "White collar",
-            "Service": "Service",
-            "Production / transport / labour": "Blue collar",
-            "Farming / forestry / fishing": "Blue collar",
-            "Armed Forces": "Armed Forces",
-            "Not in universe": "Not in universe"
-          }
-        }
-      ]
-    },
-    "industry_code_major": {
-      "base": "industry_code_major",
-      "type": "categorical",
-      "levels": [
-        {
-          "name": "industry_sector",
-          "map": {
-            "Agriculture": "Primary",
-            "Forestry and fisheries": "Primary",
-            "Mining": "Primary",
-            "Construction": "Construction",
-            "Manufacturing-durable goods": "Manufacturing",
-            "Manufacturing-nondurable goods": "Manufacturing",
-            "Transportation": "Transport / utilities",
-            "Communications": "Transport / utilities",
-            "Utilities and sanitary services": "Transport / utilities",
-            "Wholesale trade": "Trade",
-            "Retail trade": "Trade",
-            "Finance insurance and real estate": "Finance / real estate",
-            "Business and repair services": "Services",
-            "Other professional services": "Services",
-            "Personal services except private HH": "Services",
-            "Private household services": "Services",
-            "Entertainment": "Services",
-            "Hospital services": "Health / education / social",
-            "Medical except hospital": "Health / education / social",
-            "Education": "Health / education / social",
-            "Social services": "Health / education / social",
-            "Public administration": "Public administration",
-            "Armed Forces": "Armed Forces",
-            "Not in universe or children": "Not in universe"
-          }
-        },
-        {
-          "name": "industry_broad",
-          "map": {
-            "Primary": "Goods producing",
-            "Construction": "Goods producing",
-            "Manufacturing": "Goods producing",
-            "Transport / utilities": "Service producing",
-            "Trade": "Service producing",
-            "Finance / real estate": "Service producing",
-            "Services": "Service producing",
-            "Health / education / social": "Service producing",
-            "Public administration": "Government",
-            "Armed Forces": "Government",
-            "Not in universe": "Not in universe"
-          }
-        }
-      ]
-    },
-    "weeks_worked_in_year": {
-      "base": "weeks_worked_in_year",
-      "type": "numeric",
-      "levels": [
-        {
-          "name": "weeks_group",
-          "bins": [
-            [
-              0,
-              0,
-              "None"
-            ],
-            [
-              1,
-              13,
-              "1-13"
-            ],
-            [
-              14,
-              26,
-              "14-26"
-            ],
-            [
-              27,
-              39,
-              "27-39"
-            ],
-            [
-              40,
-              51,
-              "40-51"
-            ],
-            [
-              52,
-              52,
-              "Full year"
-            ]
-          ]
-        },
-        {
-          "name": "weeks_broad",
-          "map": {
-            "None": "Did not work",
-            "1-13": "Part year",
-            "14-26": "Part year",
-            "27-39": "Part year",
-            "40-51": "Part year",
-            "Full year": "Full year"
-          }
-        }
-      ]
-    }
+      }
+    ]
   }
 }
