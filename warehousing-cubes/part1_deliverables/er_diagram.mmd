@@ -3,12 +3,12 @@ erDiagram
     fct_orders }o--|| dim_product : contains
     fct_orders }o--|| dim_seller : sold_by
     fct_orders }o--|| dim_customer : bought_by
-    fct_orders }o--|| dim_payment : paid_via
-    fct_orders }o--|| dim_review : reviewed_in
-    fct_orders }o--|| dim_date : purchased_on
+    fct_orders }o--o| dim_payment : paid_via
+    fct_orders }o--o| dim_review : reviewed_in
+    fct_orders }o--o| dim_date : purchased_on
 
     dim_product }o--|| dim_category : categorised_as
-    dim_seller }o--|| dim_acquisition : acquired_via
+    dim_seller }o--o| dim_acquisition : acquired_via
 
     dim_customer }o--|| dim_zip_code : located_at
     dim_seller }o--|| dim_zip_code : located_at
