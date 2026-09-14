@@ -90,12 +90,12 @@ The budget is chosen smallest-child-first, which maximises the number of childre
 
 | budget | cells | same as in-memory | seconds | spills | MB written | peak resident | stream passes | disk nodes | leftover files |
 |---|---|---|---|---|---|---|---|---|---|
-| 32 MB | 32,468 | True | 98.9 | 0 | 0 | 19.2 MB | 0 | 0 | 0 |
-| 8 MB | 32,468 | True | 107.2 | 234 | 1,976 | 8.4 MB | 544 | 113 | 0 |
+| 32 MB | 32,468 | True | 80.0 | 0 | 0 | 19.2 MB | 0 | 0 | 0 |
+| 8 MB | 32,468 | True | 81.4 | 234 | 1,976 | 8.4 MB | 544 | 113 | 0 |
 
 The dataset is 19.2 MB as records, so 32 MB runs fully resident and 8 MB forces the spill path.
 
-One caveat on `peak_resident_MB`: it measures the largest single resident partition, not total live bytes. `rec_mem` holds a sorted copy per recursion level, so the true peak exceeds the budget by roughly the depth of the resident subtree. The budget bounds each partition, not the stack.
+One caveat on `peak_resident_MB`: it measures the largest single resident partition, not total live bytes. Two things push the real peak above the budget. `rec_mem` holds a sorted copy at every recursion level, so the resident stack costs roughly the depth of the subtree; and in `rec_disk` the `bufs` dict holds up to a full budget of buffered children before `np.concatenate` briefly doubles whichever one is being recursed into. The budget bounds any single partition, not the sum of what is live at one instant.
 
 ### Verification
 
@@ -110,21 +110,41 @@ MATCH paged       5 dims, minsup=1000   BUC=787    DuckDB=787     (89 spills, 55
 MATCH paged       7 dims, minsup=200    BUC=13558  DuckDB=13558   (364 spills, 274 disk nodes)
 ```
 
-The two implementations are also compared directly at 14 dimensions, through the shared `iceberg_cube()` entry point, and agree on all 32,468 cells. That comparison is `same_cube()` rather than `==`: cells and counts must match exactly, but the measure is compared within a relative tolerance, because `buc()` adds the measure in row order and `buc_paged()` in partition order and float addition is not associative. Every run here uses the default `COUNT(*)` measure, whose values are exact integers, so the tolerance never actually fires and the two outputs are bitwise identical. It is there for the case a fractional measure is passed, where the same cell can legitimately come back differing in the last bits.
+The two implementations are also compared directly at 14 dimensions, through the shared `iceberg_cube()` entry point, and agree on all 32,468 cells. That comparison is `same_cube()` rather than `==`: cells and counts must match exactly, but the measure is compared within a relative tolerance, because `buc()` adds the measure in row order and `buc_paged()` in partition order and float addition is not associative. With the default `COUNT(*)` measure the sums are exact integers, so the tolerance never fires and the two outputs are bitwise identical. The measure run below is where it earns its place.
+
+### A non-count measure
+
+Every cube above aggregates `COUNT(*)`. `instance_weight` is the CPS sampling weight, the number of people each record stands for, so passing it as the measure turns each cell into the population it represents rather than the rows it holds:
+
+```
+measure cube: 32468 cells, identical cell set and counts to the COUNT(*) cube
+resident == paged under same_cube(): True
+cells differing bitwise: 112 of 32468, worst relative difference 1.4e-14
+
+     520,786,165  (rows 299285)  (apex)
+     487,543,396  (rows 280717)  income=<=50K
+     470,008,065  (rows 270860)  own_business_self_employed=0
+     468,188,866  (rows 265347)  citizenship=Native- Born in the United States
+     463,384,003  (rows 257830)  hispanic_origin=All other
+```
+
+Swapping the measure changes the aggregate and nothing else: the same 32,468 cells with the same counts, asserted cell for cell against the count cube. This is also the only run where `same_cube()`'s tolerance does any work — 112 of the 32,468 cells come back differing in the last bits, worst case 1.4e-14 relative, which is float non-associativity rather than a disagreement about the answer.
+
+The apex is about twice the mid-90s US population because the file pools two survey years: year 94 sums to 258.7M and year 95 to 262.1M. That is a property of the data a count-only cube hides completely, and it is why `year` is worth carrying as a dimension.
 
 ## Performance analysis
 
 ![BUC performance](buc_performance.png)
 
-Twelve dimensions throughout except where the dimension count is the variable; `minsup=20000` and a 32 MB budget where those are held fixed. Each table is timed in its own run, so the same configuration varies by 10-20% between tables — the 14-dimension in-memory run shows up as 46.8s, 50.4s and 56.5s in three different places. Trends hold within a table; absolute seconds are not comparable across them.
+Twelve dimensions throughout except where the dimension count is the variable; `minsup=20000` and a 32 MB budget where those are held fixed. Each table is timed in its own run, and on this pass they agree closely: the 14-dimension in-memory cube is timed three separate times and comes back 32.6s, 32.5s and 32.2s, within 1%. Cell counts and partition counts are deterministic and identical everywhere they appear.
 
-**minsup vs runtime.** Lowering `minsup` from 40,000 to 8,000 — a factor of 5 — grows the cube from 3,232 to 20,429 cells, a factor of 6.3, but runtime only goes from 12.5s to 24.4s, a factor of 2.0 (20.6s to 41.9s paged). Runtime grows far more slowly than output size because BUC's cost is dominated by partitioning the large partitions near the root, and those are partitioned at any `minsup`. Lowering the threshold mostly admits extra small partitions deep in the tree, which are cheap. This is also why the pruning counter matters: the 56% of partitions cut off at `minsup=20000` are mostly cheap ones, so pruning buys less time than it buys cells.
+**minsup vs runtime.** Lowering `minsup` from 40,000 to 8,000 — a factor of 5 — grows the cube from 3,232 to 20,429 cells, a factor of 6.3, but runtime only goes from 8.4s to 15.8s, a factor of 1.9 (16.2s to 32.9s paged). Runtime grows far more slowly than output size because BUC's cost is dominated by partitioning the large partitions near the root, and those are partitioned at any `minsup`. Lowering the threshold mostly admits extra small partitions deep in the tree, which are cheap. This is also why the pruning counter matters: the 56% of partitions cut off at `minsup=20000` are mostly cheap ones, so pruning buys less time than it buys cells.
 
-**Allotted memory vs runtime.** Runtime is essentially flat from 32 MB to 8 MB (32.7s, 32.6s, 35.2s) and then climbs steeply, reaching 55.6s at 4 MB and 120.5s at 2 MB — 3.7x the 32 MB figure. At 16 MB the table still just fits — 299,285 rows against a 299,593-row budget — so nothing spills. At 8 MB, 709 MB is written to disk yet runtime rises only 8%, because the spilling is sequential and overlaps with work that has to happen anyway. The cost only bites once partitions are re-spilled at many levels of the recursion: halving the budget roughly quadruples the volume written (709 MB -> 2,954 MB -> 11,524 MB), and by 2 MB that dominates. The knee is between 8 MB and 4 MB — one halving past the point where spilling starts, not at it.
+**Allotted memory vs runtime.** Runtime is essentially flat from 32 MB to 8 MB (25.8s, 25.7s, 26.0s), rises 10% at 4 MB (28.6s), then climbs to 40.2s at 2 MB — 1.6x the 32 MB figure. At 16 MB the table still just fits — 299,285 rows against a 299,593-row budget — so nothing spills. At 8 MB, 709 MB is written to disk yet runtime rises under 1%, because the spilling is sequential and overlaps with work that has to happen anyway. The cost only bites once partitions are re-spilled at many levels of the recursion: halving the budget roughly quadruples the volume written (709 MB -> 2,954 MB -> 11,524 MB), and by 2 MB that dominates. The knee is between 4 MB and 2 MB, two halvings past the point where spilling starts, not at it.
 
-Worth noting separately: the paged version costs about 1.7x the in-memory one even at 32 MB with zero spills (32.7s against 19.3s). That gap is not I/O. It is that `rec_mem` sorts 56-byte records while `buc()` sorts 8-byte indices into the original matrix, so the paged version moves seven times as much data per partition. Paging has a price before a single byte is written.
+Worth noting separately: the paged version costs about 2.1x the in-memory one even at 32 MB with zero spills (25.8s against 12.2s). That gap is not I/O. It is that `rec_mem` sorts 56-byte records while `buc()` sorts 8-byte indices into the original matrix, so the paged version moves seven times as much data per partition. Paging has a price before a single byte is written.
 
-**Runtime vs number of dimensions.** On a log axis this is close to a straight line, so cost is exponential in dimension count. From 4 to 14 dimensions the cube grows from 29 to 32,468 cells and runtime from 0.2s to 56.5s in memory (0.3s to 165.8s paged). Each pair of dimensions added multiplies cells by roughly 4x and runtime by roughly 3x on average, though individual points are noisy — the 12-dimension in-memory figure (19.3s) sits low against its 10-dimension neighbour (15.5s). Runtime tracks cells emitted rather than the size of the lattice: the lattice is 2^14 = 16,384 subsets, but `minsup` prunes most of them before they are ever built, so the practical cost is set by how much of the cube survives the threshold, not by how much of it exists.
+**Runtime vs number of dimensions.** On a log axis this is close to a straight line, so cost is exponential in dimension count. From 4 to 14 dimensions the cube grows from 29 to 32,468 cells and runtime from 0.2s to 32.5s in memory (0.3s to 77.8s paged). Each pair of dimensions added multiplies cells by roughly 4x and runtime by roughly 3x. Runtime tracks cells emitted rather than the size of the lattice: the lattice is 2^14 = 16,384 subsets, but `minsup` prunes most of them before they are ever built, so the practical cost is set by how much of the cube survives the threshold, not by how much of it exists.
 
 ## Optimization technique
 
@@ -147,12 +167,12 @@ Visiting high-cardinality dimensions first therefore front-loads the pruning. Th
 
 | dims | cells | baseline s | optimized s | speedup | baseline partitions | optimized partitions | partitions avoided |
 |---|---|---|---|---|---|---|---|
-| 4 | 29 | 0.24 | 0.22 | 1.08x | 200 | 76 | 62% |
-| 6 | 184 | 1.14 | 0.68 | 1.66x | 1,245 | 575 | 54% |
-| 8 | 697 | 3.13 | 2.04 | 1.53x | 4,357 | 2,308 | 47% |
-| 10 | 2,484 | 9.13 | 6.10 | 1.50x | 14,918 | 7,910 | 47% |
-| 12 | 9,621 | 18.49 | 18.07 | 1.02x | 30,821 | 21,354 | 31% |
-| 14 | 32,468 | 50.40 | 50.77 | 0.99x | 74,546 | 65,079 | 13% |
+| 4 | 29 | 0.15 | 0.13 | 1.18x | 200 | 76 | 62% |
+| 6 | 184 | 0.72 | 0.43 | 1.68x | 1,245 | 575 | 54% |
+| 8 | 697 | 2.03 | 1.36 | 1.49x | 4,357 | 2,308 | 47% |
+| 10 | 2,484 | 5.89 | 4.10 | 1.44x | 14,918 | 7,910 | 47% |
+| 12 | 9,621 | 12.10 | 11.91 | 1.02x | 30,821 | 21,354 | 31% |
+| 14 | 32,468 | 32.22 | 32.77 | 0.98x | 74,546 | 65,079 | 13% |
 
 Mean speedup across the sweep: **1.30x**.
 
@@ -160,12 +180,12 @@ Mean speedup across the sweep: **1.30x**.
 
 | minsup | cells | baseline s | optimized s | speedup |
 |---|---|---|---|---|
-| 40,000 | 3,232 | 12.46 | 14.49 | 0.86x |
-| 25,000 | 7,496 | 17.20 | 17.13 | 1.00x |
-| 15,000 | 11,896 | 20.57 | 19.58 | 1.05x |
-| 8,000 | 20,429 | 24.42 | 23.87 | 1.02x |
+| 40,000 | 3,232 | 8.32 | 9.72 | 0.86x |
+| 25,000 | 7,496 | 11.06 | 11.24 | 0.98x |
+| 15,000 | 11,896 | 13.16 | 12.83 | 1.03x |
+| 8,000 | 20,429 | 15.60 | 15.33 | 1.02x |
 
-**Analysis.** At the level of algorithmic work the optimization does exactly what it claims: partition counts fall at every single dimension count, from 62% fewer at 4 dimensions to 13% fewer at 14. The runtime payoff is not uniform, though. It peaks in the middle of the range — 1.66x at 6 dimensions, about 1.5x at 8 and 10 — then decays to a wash at 12 and 14, and the `minsup` sweep at 12 dimensions is flat to slightly negative (0.86x at `minsup=40,000`).
+**Analysis.** At the level of algorithmic work the optimization does exactly what it claims: partition counts fall at every single dimension count, from 62% fewer at 4 dimensions to 13% fewer at 14. The runtime payoff is not uniform, though. It peaks in the middle of the range — 1.68x at 6 dimensions, about 1.45x at 8 and 10 — then decays to a wash at 12 and 14, and the `minsup` sweep at 12 dimensions is flat to slightly negative (0.86x at `minsup=40,000`).
 
 Three things explain the decay:
 
@@ -173,7 +193,7 @@ Three things explain the decay:
 2. **The partitions it avoids are the cheap ones.** Pruning removes small, deep partitions; the expensive near-root partitions over hundreds of thousands of rows are performed by both versions whatever the order. A 13% drop in partition *count* is a much smaller drop in rows actually sorted.
 3. **Reordering is not free.** `np.ascontiguousarray(matrix[:, order])` copies the whole matrix up front, and every output cell is remapped back at the end — a fixed cost paid in full even when there is little to win. That is why the worst result is at `minsup=40,000`, where the cube is only 3,232 cells and the run is short enough for the fixed cost to show.
 
-So the honest summary is a real mid-range win rather than a uniform one: 1.5-1.7x where the dimension count is high enough for early pruning to matter but low enough that per-cell overhead does not dominate, and neutral at both extremes. The pruning is genuine at every point; what caps the payoff is Python's per-cell cost, not the heuristic.
+So the honest summary is a real mid-range win rather than a uniform one: 1.45-1.7x where the dimension count is high enough for early pruning to matter but low enough that per-cell overhead does not dominate, and neutral at both extremes. The pruning is genuine at every point; what caps the payoff is Python's per-cell cost, not the heuristic.
 
 **Not applied to the paged version.** `buc_reordered()` wraps `buc()` only. The same permutation would apply unchanged to `buc_paged()` and should help it more there, since a pruned partition also saves streaming passes and spill writes rather than just sorting — but that is not benchmarked here.
 
@@ -187,13 +207,13 @@ So the honest summary is a real mid-range win rather than a uniform one: 1.5-1.7
 
 | attributes / dimensions | AOI tuples | AOI seconds | BUC cells | BUC seconds | ratio |
 |---|---|---|---|---|---|
-| 4 | 427 | 0.80 | 29 | 0.25 | 0.3 |
-| 6 | 478 | 1.05 | 184 | 1.16 | 1.1 |
-| 8 | 330 | 1.49 | 697 | 3.03 | 2.0 |
-| 10 | 330 | 2.85 | 2,484 | 14.50 | 5.1 |
-| 12 | 330 | 3.80 | 9,621 | 35.26 | 9.3 |
+| 4 | 427 | 0.97 | 29 | 0.14 | 0.1 |
+| 6 | 478 | 1.20 | 184 | 0.70 | 0.6 |
+| 8 | 330 | 1.49 | 697 | 1.99 | 1.3 |
+| 10 | 330 | 1.55 | 2,484 | 5.95 | 3.8 |
+| 12 | 330 | 1.63 | 9,621 | 12.07 | 7.4 |
 
-AOI's output flattens: 330 tuples from 8 attributes up, no matter how many more are added, because the thresholds bound the relation and the extra attributes are simply generalized or removed. Its runtime still grows, but only linearly in the attribute count — 0.80s to 3.80s across 4 to 12 attributes, under 5x for 3x the attributes — because each attribute costs a fixed number of passes over the rows. BUC grows with the lattice instead: 0.25s to 35.26s over the same range, and 56.5s at 14 dimensions, a 140x spread against AOI's 5x. BUC is faster at 4 attributes, the two are level at 6, and from 8 up AOI wins by a margin that widens to 9.3x at 12. Below the crossover BUC wins because AOI pays a fixed cost to scan and generalize both classes regardless of how little there is to do.
+AOI flattens in both output and runtime. Past 8 attributes it produces 330 tuples and costs about 1.5-1.6s however many more attributes are added, because the thresholds bound the relation and each extra attribute is generalized or removed after a single distinct-count pass. BUC grows with the lattice instead: 0.14s to 12.07s across the same range, and 32.5s at 14 dimensions — an 86x spread against AOI's 1.7x. BUC is faster up to 6 attributes, the crossover falls between 6 and 8, and past it AOI wins by a margin that widens to 7.4x at 12. Below the crossover BUC wins because AOI pays a fixed cost to scan and generalize both classes regardless of how little there is to do. These are one-to-twelve-second measurements, so the small end is indicative rather than precise.
 
 **Interpretability.** AOI's output is the finished answer — 330 tuples in Run A, or 24 in Run B, each with a t-weight and a d-weight, readable as rules without further processing. BUC's 32,468 cells are raw material; nothing ranks them, nothing marks which are surprising, and the apex cell and the deepest cells sit in the same undifferentiated list. Getting a rule out of BUC means writing the analysis that AOI already performed.
 
