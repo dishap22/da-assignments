@@ -3,3 +3,4 @@ da/
 warehousing-cubes/Data/
 *.csv
 *.db
+association-rules/data/
