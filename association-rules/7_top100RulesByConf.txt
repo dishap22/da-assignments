@@ -1,0 +1,202 @@
+Top 100 rules by confidence  (minsup=0.1, minconf=0.5, 486 training users)
+
+  1. {Dark Knight Rises, The (2012)} -> {Dark Knight, The (2008)}
+     support=0.1132  confidence=0.9821  lift=4.2618
+  2. {Godfather: Part II, The (1974)} -> {Godfather, The (1972)}
+     support=0.1975  confidence=0.9600  lift=3.3089
+  3. {Back to the Future Part II (1989)} -> {Back to the Future (1985)}
+     support=0.1132  confidence=0.9483  lift=3.7166
+  4. {Mrs. Doubtfire (1993)} -> {Forrest Gump (1994)}
+     support=0.1914  confidence=0.9394  lift=1.7904
+  5. {Sleepless in Seattle (1993)} -> {Forrest Gump (1994)}
+     support=0.1461  confidence=0.9221  lift=1.7574
+  6. {Batman Forever (1995)} -> {Batman (1989)}
+     support=0.1440  confidence=0.9211  lift=3.2674
+  7. {Back to the Future Part III (1990)} -> {Back to the Future (1985)}
+     support=0.1132  confidence=0.9167  lift=3.5927
+  8. {Kill Bill: Vol. 2 (2004)} -> {Kill Bill: Vol. 1 (2003)}
+     support=0.1564  confidence=0.9157  lift=4.5878
+  9. {X2: X-Men United (2003)} -> {X-Men (2000)}
+     support=0.1029  confidence=0.9091  lift=4.3744
+ 10. {Trainspotting (1996)} -> {Pulp Fiction (1994)}
+     support=0.1564  confidence=0.9048  lift=1.9201
+ 11. {Green Mile, The (1999)} -> {Shawshank Redemption, The (1994)}
+     support=0.1564  confidence=0.9048  lift=1.7659
+ 12. {Matrix Reloaded, The (2003)} -> {Matrix, The (1999)}
+     support=0.1091  confidence=0.8983  lift=2.1091
+ 13. {Home Alone (1990)} -> {Forrest Gump (1994)}
+     support=0.1255  confidence=0.8971  lift=1.7097
+ 14. {Pretty Woman (1990)} -> {Forrest Gump (1994)}
+     support=0.1852  confidence=0.8911  lift=1.6983
+ 15. {In the Line of Fire (1993)} -> {Fugitive, The (1993)}
+     support=0.1008  confidence=0.8909  lift=3.0927
+ 16. {Natural Born Killers (1994)} -> {Pulp Fiction (1994)}
+     support=0.1008  confidence=0.8909  lift=1.8908
+ 17. {Indiana Jones and the Last Crusade (1989)} -> {Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981)}
+     support=0.1996  confidence=0.8899  lift=2.8454
+ 18. {Minority Report (2002)} -> {Matrix, The (1999)}
+     support=0.1626  confidence=0.8876  lift=2.0840
+ 19. {Big Lebowski, The (1998)} -> {Pulp Fiction (1994)}
+     support=0.1440  confidence=0.8861  lift=1.8805
+ 20. {Back to the Future Part III (1990)} -> {Forrest Gump (1994)}
+     support=0.1091  confidence=0.8833  lift=1.6835
+ 21. {Green Mile, The (1999)} -> {Forrest Gump (1994)}
+     support=0.1523  confidence=0.8810  lift=1.6790
+ 22. {City of God (Cidade de Deus) (2002)} -> {Fight Club (1999)}
+     support=0.1049  confidence=0.8793  lift=2.4702
+ 23. {Reservoir Dogs (1992)} -> {Pulp Fiction (1994)}
+     support=0.1790  confidence=0.8788  lift=1.8650
+ 24. {Sin City (2005)} -> {Matrix, The (1999)}
+     support=0.1193  confidence=0.8788  lift=2.0632
+ 25. {Shaun of the Dead (2004)} -> {Fight Club (1999)}
+     support=0.1029  confidence=0.8772  lift=2.4643
+ 26. {Shaun of the Dead (2004)} -> {Matrix, The (1999)}
+     support=0.1029  confidence=0.8772  lift=2.0595
+ 27. {Shrek 2 (2004)} -> {Shrek (2001)}
+     support=0.1173  confidence=0.8769  lift=3.5222
+ 28. {Indiana Jones and the Temple of Doom (1984)} -> {Indiana Jones and the Last Crusade (1989)}
+     support=0.1461  confidence=0.8765  lift=3.9083
+ 29. {Indiana Jones and the Temple of Doom (1984)} -> {Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981)}
+     support=0.1461  confidence=0.8765  lift=2.8026
+ 30. {Star Wars: Episode V - The Empire Strikes Back (1980)} -> {Star Wars: Episode IV - A New Hope (1977)}
+     support=0.2757  confidence=0.8758  lift=2.3259
+ 31. {Lord of the Rings: The Two Towers, The (2002)} -> {Lord of the Rings: The Fellowship of the Ring, The (2001)}
+     support=0.2428  confidence=0.8741  lift=3.0783
+ 32. {Clear and Present Danger (1994)} -> {Fugitive, The (1993)}
+     support=0.1399  confidence=0.8718  lift=3.0264
+ 33. {Four Weddings and a Funeral (1994)} -> {Forrest Gump (1994)}
+     support=0.1255  confidence=0.8714  lift=1.6608
+ 34. {Harry Potter and the Prisoner of Azkaban (2004)} -> {Lord of the Rings: The Return of the King, The (2003)}
+     support=0.1235  confidence=0.8696  lift=3.0847
+ 35. {Lord of the Rings: The Two Towers, The (2002)} -> {Lord of the Rings: The Return of the King, The (2003)}
+     support=0.2407  confidence=0.8667  lift=3.0745
+ 36. {Departed, The (2006)} -> {Fight Club (1999)}
+     support=0.1461  confidence=0.8659  lift=2.4324
+ 37. {Departed, The (2006)} -> {Shawshank Redemption, The (1994)}
+     support=0.1461  confidence=0.8659  lift=1.6900
+ 38. {Firm, The (1993)} -> {Fugitive, The (1993)}
+     support=0.1317  confidence=0.8649  lift=3.0023
+ 39. {Quiz Show (1994)} -> {Pulp Fiction (1994)}
+     support=0.1049  confidence=0.8644  lift=1.8345
+ 40. {Beauty and the Beast (1991)} -> {Aladdin (1992)}
+     support=0.1955  confidence=0.8636  lift=2.9352
+ 41. {Sin City (2005)} -> {Fight Club (1999)}
+     support=0.1173  confidence=0.8636  lift=2.4262
+ 42. {Star Wars: Episode VI - Return of the Jedi (1983)} -> {Star Wars: Episode IV - A New Hope (1977)}
+     support=0.2593  confidence=0.8630  lift=2.2919
+ 43. {Terminator, The (1984)} -> {Matrix, The (1999)}
+     support=0.1667  confidence=0.8617  lift=2.0231
+ 44. {Casino Royale (2006)} -> {Lord of the Rings: The Return of the King, The (2003)}
+     support=0.1152  confidence=0.8615  lift=3.0563
+ 45. {Lord of the Rings: The Return of the King, The (2003)} -> {Lord of the Rings: The Fellowship of the Ring, The (2001)}
+     support=0.2428  confidence=0.8613  lift=3.0333
+ 46. {Goodfellas (1990)} -> {Pulp Fiction (1994)}
+     support=0.1728  confidence=0.8571  lift=1.8191
+ 47. {Kill Bill: Vol. 2 (2004)} -> {Fight Club (1999)}
+     support=0.1461  confidence=0.8554  lift=2.4031
+ 48. {Catch Me If You Can (2002)} -> {Matrix, The (1999)}
+     support=0.1461  confidence=0.8554  lift=2.0084
+ 49. {Catch Me If You Can (2002)} -> {Forrest Gump (1994)}
+     support=0.1461  confidence=0.8554  lift=1.6303
+ 50. {Star Wars: Episode I - The Phantom Menace (1999)} -> {Star Wars: Episode IV - A New Hope (1977)}
+     support=0.1337  confidence=0.8553  lift=2.2714
+ 51. {Fifth Element, The (1997)} -> {Matrix, The (1999)}
+     support=0.1337  confidence=0.8553  lift=2.0080
+ 52. {Harry Potter and the Sorcerer's Stone (a.k.a. Harry Potter and the Philosopher's Stone) (2001)} -> {Forrest Gump (1994)}
+     support=0.1337  confidence=0.8553  lift=1.6300
+ 53. {Lord of the Rings: The Fellowship of the Ring, The (2001)} -> {Lord of the Rings: The Two Towers, The (2002)}
+     support=0.2428  confidence=0.8551  lift=3.0783
+ 54. {Lord of the Rings: The Fellowship of the Ring, The (2001)} -> {Lord of the Rings: The Return of the King, The (2003)}
+     support=0.2428  confidence=0.8551  lift=3.0333
+ 55. {Harry Potter and the Chamber of Secrets (2002)} -> {Forrest Gump (1994)}
+     support=0.1214  confidence=0.8551  lift=1.6297
+ 56. {Lord of the Rings: The Return of the King, The (2003)} -> {Lord of the Rings: The Two Towers, The (2002)}
+     support=0.2407  confidence=0.8540  lift=3.0745
+ 57. {Bourne Identity, The (2002)} -> {Matrix, The (1999)}
+     support=0.1440  confidence=0.8537  lift=2.0042
+ 58. {Total Recall (1990)} -> {Matrix, The (1999)}
+     support=0.1193  confidence=0.8529  lift=2.0026
+ 59. {V for Vendetta (2006)} -> {Fight Club (1999)}
+     support=0.1420  confidence=0.8519  lift=2.3931
+ 60. {V for Vendetta (2006)} -> {Matrix, The (1999)}
+     support=0.1420  confidence=0.8519  lift=2.0000
+ 61. {Ghost (1990)} -> {Forrest Gump (1994)}
+     support=0.1420  confidence=0.8519  lift=1.6235
+ 62. {Terminator, The (1984)} -> {Terminator 2: Judgment Day (1991)}
+     support=0.1646  confidence=0.8511  lift=2.6014
+ 63. {Back to the Future Part III (1990)} -> {Forrest Gump (1994), Back to the Future (1985)}
+     support=0.1049  confidence=0.8500  lift=4.1727
+ 64. {Cast Away (2000)} -> {Shawshank Redemption, The (1994)}
+     support=0.1276  confidence=0.8493  lift=1.6577
+ 65. {Hunt for Red October, The (1990)} -> {Matrix, The (1999)}
+     support=0.1152  confidence=0.8485  lift=1.9921
+ 66. {Sin City (2005)} -> {Pulp Fiction (1994)}
+     support=0.1152  confidence=0.8485  lift=1.8007
+ 67. {Bourne Supremacy, The (2004)} -> {Matrix, The (1999)}
+     support=0.1029  confidence=0.8475  lift=1.9897
+ 68. {Shrek 2 (2004)} -> {Forrest Gump (1994)}
+     support=0.1132  confidence=0.8462  lift=1.6127
+ 69. {Casino Royale (2006)} -> {Forrest Gump (1994)}
+     support=0.1132  confidence=0.8462  lift=1.6127
+ 70. {Kill Bill: Vol. 1 (2003)} -> {Fight Club (1999)}
+     support=0.1687  confidence=0.8454  lift=2.3748
+ 71. {Lethal Weapon (1987)} -> {Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981)}
+     support=0.1008  confidence=0.8448  lift=2.7012
+ 72. {Lethal Weapon (1987)} -> {Matrix, The (1999)}
+     support=0.1008  confidence=0.8448  lift=1.9835
+ 73. {City of God (Cidade de Deus) (2002)} -> {Pulp Fiction (1994)}
+     support=0.1008  confidence=0.8448  lift=1.7930
+ 74. {Back to the Future Part II (1989)} -> {Forrest Gump (1994)}
+     support=0.1008  confidence=0.8448  lift=1.6101
+ 75. {Indiana Jones and the Last Crusade (1989)} -> {Star Wars: Episode V - The Empire Strikes Back (1980)}
+     support=0.1893  confidence=0.8440  lift=2.6811
+ 76. {Pan's Labyrinth (Laberinto del fauno, El) (2006)} -> {Fight Club (1999)}
+     support=0.1091  confidence=0.8413  lift=2.3633
+ 77. {Pan's Labyrinth (Laberinto del fauno, El) (2006)} -> {Matrix, The (1999)}
+     support=0.1091  confidence=0.8413  lift=1.9752
+ 78. {Indiana Jones and the Temple of Doom (1984)} -> {Star Wars: Episode V - The Empire Strikes Back (1980)}
+     support=0.1399  confidence=0.8395  lift=2.6667
+ 79. {Indiana Jones and the Temple of Doom (1984)} -> {Star Wars: Episode IV - A New Hope (1977)}
+     support=0.1399  confidence=0.8395  lift=2.2295
+ 80. {Indiana Jones and the Temple of Doom (1984)} -> {Matrix, The (1999)}
+     support=0.1399  confidence=0.8395  lift=1.9710
+ 81. {Total Recall (1990)} -> {Star Wars: Episode V - The Empire Strikes Back (1980)}
+     support=0.1173  confidence=0.8382  lift=2.6626
+ 82. {Requiem for a Dream (2000)} -> {Fight Club (1999)}
+     support=0.1276  confidence=0.8378  lift=2.3537
+ 83. {Snatch (2000)} -> {Fight Club (1999)}
+     support=0.1276  confidence=0.8378  lift=2.3537
+ 84. {Firm, The (1993)} -> {Forrest Gump (1994)}
+     support=0.1276  confidence=0.8378  lift=1.5968
+ 85. {Speed (1994)} -> {Forrest Gump (1994)}
+     support=0.1996  confidence=0.8362  lift=1.5937
+ 86. {Jerry Maguire (1996)} -> {Forrest Gump (1994)}
+     support=0.1049  confidence=0.8361  lift=1.5934
+ 87. {Full Metal Jacket (1987)} -> {Pulp Fiction (1994)}
+     support=0.1255  confidence=0.8356  lift=1.7734
+ 88. {Donnie Darko (2001)} -> {Fight Club (1999)}
+     support=0.1358  confidence=0.8354  lift=2.3470
+ 89. {Ferris Bueller's Day Off (1986)} -> {Forrest Gump (1994)}
+     support=0.1358  confidence=0.8354  lift=1.5923
+ 90. {Jurassic Park (1993)} -> {Forrest Gump (1994)}
+     support=0.2922  confidence=0.8353  lift=1.5920
+ 91. {Apollo 13 (1995)} -> {Forrest Gump (1994)}
+     support=0.2469  confidence=0.8333  lift=1.5882
+ 92. {Being John Malkovich (1999)} -> {American Beauty (1999)}
+     support=0.1337  confidence=0.8333  lift=2.5633
+ 93. {Prestige, The (2006)} -> {Fight Club (1999)}
+     support=0.1132  confidence=0.8333  lift=2.3410
+ 94. {Gattaca (1997)} -> {Matrix, The (1999)}
+     support=0.1132  confidence=0.8333  lift=1.9565
+ 95. {Prestige, The (2006)} -> {Shawshank Redemption, The (1994)}
+     support=0.1132  confidence=0.8333  lift=1.6265
+ 96. {Cliffhanger (1993)} -> {True Lies (1994)}
+     support=0.1029  confidence=0.8333  lift=3.4034
+ 97. {Bourne Ultimatum, The (2007)} -> {Matrix, The (1999)}
+     support=0.1029  confidence=0.8333  lift=1.9565
+ 98. {Avatar (2009)} -> {Forrest Gump (1994)}
+     support=0.1029  confidence=0.8333  lift=1.5882
+ 99. {Dances with Wolves (1990)} -> {Forrest Gump (1994)}
+     support=0.2037  confidence=0.8319  lift=1.5856
+100. {Babe (1995)} -> {Forrest Gump (1994)}
+     support=0.1420  confidence=0.8313  lift=1.5844
