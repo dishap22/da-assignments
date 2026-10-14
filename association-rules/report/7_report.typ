@@ -89,7 +89,7 @@ FP-growth was run once for each minsup in {0.30, 0.25, 0.20, 0.15, 0.12, 0.10, 0
 #figure(image("figures/threshold_sweep.png", width: 100%),
   caption: [(a) frequent itemsets and FP-growth runtime vs minsup; (b) number of rules vs minconf for each minsup; (c) rule counts over the full grid; (d) number of distinct movies that can trigger a rule.])
 
-- *(a) The number of itemsets explodes below minsup = 0.10.* It goes from 23 at 0.30 to 21,026 at 0.10, then roughly triples with every 0.01 drop: 53,987 at 0.09, 169,506 at 0.08 and 516,843 at 0.07 (7.7 s). The suggested range reaches down to 0.01. With the count still multiplying at every step, values in that region are not feasible. 0.10 is the knee of the curve.
+- *(a) The number of itemsets explodes below minsup = 0.10.* It goes from 23 at 0.30 to 21,026 at 0.10, then roughly triples with every 0.01 drop: 53,987 at 0.09, 169,506 at 0.08 and 516,843 at 0.07 (7.8 s). The suggested range reaches down to 0.01. With the count still multiplying at every step, values in that region are not feasible. 0.10 is the knee of the curve.
 - *(b, c) Low minconf mostly adds weak rules.* At minsup = 0.10, minconf 0.1 gives 74,986 rules, 0.3 gives 50,080 and 0.5 gives 9,281. Below 0.5 the extra rules are ones that are wrong more often than right. Above 0.7 too few rules remain (961 at 0.7, 11 at 0.9).
 - *(d) Coverage depends on minsup, not minconf.* The number of distinct antecedent movies is almost identical for minconf 0.3, 0.5 and 0.7. Lowering minsup is the only way to let more movies trigger a recommendation.
 
@@ -185,7 +185,7 @@ Both are averaged over all 122 test users. Six users receive no recommendations 
 Four test users were picked across the range of history lengths (5th, 35th, 65th and 95th percentile of input size among users who receive recommendations).
 
 #figure(image("figures/sample_users.png", width: 100%),
-  caption: [Precision\@k and recall\@k for four sample users; the dashed line is the average over all test users. Users 118 and 40 have identical precision curves (both hit at ranks 3 and 7), so the blue line is hidden behind the green one.])
+  caption: [Precision\@k and recall\@k for four sample users; the dashed line is the average over all test users. Users 118 and 40 have identical precision curves (both hit at ranks 3 and 7); the large blue circles show where they overlap.])
 
 #table(
   columns: 6,
