@@ -4,3 +4,5 @@ warehousing-cubes/Data/
 *.csv
 *.db
 association-rules/data/
+# a4 outputs (predictions and cv tables) are kept
+!classification-clustering/results/*.csv
