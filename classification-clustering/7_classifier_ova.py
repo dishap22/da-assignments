@@ -49,7 +49,7 @@ class Preprocessor:
         self.num_median = {c: df[c].median() for c in self.NUMERIC}
         self.ord_fill = {c: df[c].map(m).median() for c, m in self.ORDINAL.items()}
         self.bin_mode = {c: df[c].mode()[0] for c in self.BINARY}
-        # missing nominal values get their own "Unknown" level; a level never seen in training becomes an all-zero row
+        # missing nominal values get their own "Unknown" level. a level never seen in training becomes an all-zero row
         self.levels = {c: sorted(df[c].fillna("Unknown").unique()) for c in self.NOMINAL}
 
         dense = self._dense(df)
@@ -68,10 +68,8 @@ class Preprocessor:
     def transform(self, df):
         # standardising only the numeric/ordinal columns; the 0/1 columns are already on a comparable scale
         dense = (self._dense(df) - self.mean) / self.std
-        binary = np.column_stack([(df[c].fillna(self.bin_mode[c]) == pos).to_numpy(float)
-                                  for c, pos in self.BINARY.items()])
-        onehot = [np.column_stack([(df[c].fillna("Unknown") == lv).to_numpy(float) for lv in self.levels[c]])
-                  for c in self.NOMINAL]
+        binary = np.column_stack([(df[c].fillna(self.bin_mode[c]) == pos).to_numpy(float) for c, pos in self.BINARY.items()])
+        onehot = [np.column_stack([(df[c].fillna("Unknown") == lv).to_numpy(float) for lv in self.levels[c]])  for c in self.NOMINAL]
         return np.hstack([dense, binary] + onehot)
 
     def fit_transform(self, df):
@@ -88,8 +86,7 @@ class OvASVM:
     def fit(self, X, y):
         y = np.asarray(y)
         self.classes_ = np.unique(y)
-        # class c is 1 and every other class is 0; "balanced" weights are computed on this binary target,
-        # so they also counter the 1 vs (K-1) imbalance that the decomposition itself creates
+        # class c is 1 and every other class is 0. "balanced" weights are computed on this binary target, so they also counter the 1 vs (K-1) imbalance that the decomposition itself creates
         self.models_ = [SVC(**self.params, cache_size=1000).fit(X, (y == c).astype(int)) for c in self.classes_]
         return self
 
@@ -108,7 +105,7 @@ def param_grid():
             grid.append(dict(kernel="linear", C=C, gamma="scale", class_weight=cw))
             for g in [0.001, 0.01, 0.1, 1]:
                 grid.append(dict(kernel="rbf", C=C, gamma=g, class_weight=cw))
-            # coef0=1 keeps the lower-order terms in the poly kernel; gamma=1 is left out as it makes training very slow
+            # coef0=1 keeps the lower-order terms in the poly kernel
             for d in [2, 3]:
                 for g in [0.01, 0.1]:
                     grid.append(dict(kernel="poly", C=C, gamma=g, degree=d, coef0=1.0, class_weight=cw))

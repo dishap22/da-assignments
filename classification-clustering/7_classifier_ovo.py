@@ -17,7 +17,7 @@ from sklearn.metrics import accuracy_score, f1_score
 # training data is read from the folder this script is in (or the current folder if it is not there)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRAIN_FILE = "Customer_train.csv"
-# cv tables are saved here; the predictions still go to the folder the script is run from, as the spec asks
+# cv tables are saved here. predictions go to the folder the script is run from, as the spec asks
 RESULTS_DIR = os.path.join(HERE, "results")
 TARGET = "Segmentation"
 
@@ -69,10 +69,8 @@ class Preprocessor:
     def transform(self, df):
         # standardising only the numeric/ordinal columns; the 0/1 columns are already on a comparable scale
         dense = (self._dense(df) - self.mean) / self.std
-        binary = np.column_stack([(df[c].fillna(self.bin_mode[c]) == pos).to_numpy(float)
-                                  for c, pos in self.BINARY.items()])
-        onehot = [np.column_stack([(df[c].fillna("Unknown") == lv).to_numpy(float) for lv in self.levels[c]])
-                  for c in self.NOMINAL]
+        binary = np.column_stack([(df[c].fillna(self.bin_mode[c]) == pos).to_numpy(float) for c, pos in self.BINARY.items()])
+        onehot = [np.column_stack([(df[c].fillna("Unknown") == lv).to_numpy(float) for lv in self.levels[c]]) for c in self.NOMINAL]
         return np.hstack([dense, binary] + onehot)
 
     def fit_transform(self, df):
@@ -110,8 +108,7 @@ class OvOSVM:
             conf[:, idx[a]] += f
             conf[:, idx[b]] -= f
 
-        # ties in the vote are broken by the larger summed margin, then by the larger training prior,
-        # so the result never depends on the order of the class labels
+        # ties in the vote are broken by the larger summed margin, then by the larger training prior (remains independent of class label order)
         prior = np.array([self.prior_[c] for c in self.classes_])
         pred = []
         for i in range(n):
@@ -133,7 +130,7 @@ def param_grid():
             grid.append(dict(kernel="linear", C=C, gamma="scale", class_weight=cw))
             for g in [0.001, 0.01, 0.1, 1]:
                 grid.append(dict(kernel="rbf", C=C, gamma=g, class_weight=cw))
-            # coef0=1 keeps the lower-order terms in the poly kernel; gamma=1 is left out as it makes training very slow
+            # coef0=1 keeps the lower-order terms in the poly kernel.
             for d in [2, 3]:
                 for g in [0.01, 0.1]:
                     grid.append(dict(kernel="poly", C=C, gamma=g, degree=d, coef0=1.0, class_weight=cw))
