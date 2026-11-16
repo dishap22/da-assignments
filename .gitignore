@@ -8,3 +8,4 @@ association-rules/data/
 !classification-clustering/results/*.csv
 __pycache__/
 classification-clustering/report/
+classification-clustering/data/

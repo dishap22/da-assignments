@@ -1,0 +1,56 @@
+let
+    Source = Raw,
+
+    // 1. Fixed reference date taken from the data (latest signup), NOT today's date
+    RefDate = List.Max(Source[Dt_Customer]),
+
+    // 2. Implausible values / outliers
+    NoBirthOutliers  = Table.SelectRows(Source, each [Year_Birth] >= 1920),
+    NoIncomeOutliers = Table.SelectRows(NoBirthOutliers, each [Income] = null or [Income] <= 200000),
+
+    // 3. Inconsistent categories
+    JunkMaritalRemoved = Table.SelectRows(NoIncomeOutliers,
+        each not List.Contains({"Absurd", "YOLO"}, [Marital_Status])),
+    FixMarital = Table.TransformColumns(JunkMaritalRemoved,
+        {{"Marital_Status", each if _ = "Alone" then "Single" else _, type text}}),
+    FixEducation = Table.TransformColumns(FixMarital,
+        {{"Education", each if _ = "2n Cycle" then "Master" else _, type text}}),
+
+    // 4. Missing Income: flag first, then impute with the median (computed after outlier removal)
+    IncomeMedian = Number.Round(List.Median(List.RemoveNulls(FixEducation[Income]))),
+    IncomeFlag = Table.AddColumn(FixEducation, "Income_Imputed",
+        each if [Income] = null then 1 else 0, Int64.Type),
+    IncomeImputed = Table.TransformColumns(IncomeFlag,
+        {{"Income", each if _ = null then IncomeMedian else _, Int64.Type}}),
+
+    // 5. Derived features
+    AddAge = Table.AddColumn(IncomeImputed, "Age",
+        each Date.Year(RefDate) - [Year_Birth], Int64.Type),
+    AddTenure = Table.AddColumn(AddAge, "Customer_Tenure_Days",
+        each Duration.Days(RefDate - [Dt_Customer]), Int64.Type),
+    AddSpend = Table.AddColumn(AddTenure, "Total_Spending",
+        each [MntWines] + [MntFruits] + [MntMeatProducts] + [MntFishProducts] + [MntSweetProducts] + [MntGoldProds], Int64.Type),
+    AddPurchases = Table.AddColumn(AddSpend, "Total_Purchases",
+        each [NumWebPurchases] + [NumCatalogPurchases] + [NumStorePurchases], Int64.Type),
+    AddChildren = Table.AddColumn(AddPurchases, "Total_Children",
+        each [Kidhome] + [Teenhome], Int64.Type),
+
+    // 6. Helper columns for slicers
+    AddMaritalGroup = Table.AddColumn(AddChildren, "Marital_Group",
+        each if [Marital_Status] = "Married" or [Marital_Status] = "Together" then "Partner" else "Single", type text),
+    AddIncomeBand = Table.AddColumn(AddMaritalGroup, "Income_Band",
+        each if [Income] < 30000 then "1. <30k"
+             else if [Income] < 50000 then "2. 30-50k"
+             else if [Income] < 70000 then "3. 50-70k"
+             else if [Income] < 90000 then "4. 70-90k"
+             else "5. 90k+", type text),
+    AddAgeGroup = Table.AddColumn(AddIncomeBand, "Age_Group",
+        each if [Age] < 35 then "1. <35"
+             else if [Age] < 50 then "2. 35-49"
+             else if [Age] < 65 then "3. 50-64"
+             else "4. 65+", type text),
+
+    // 7. Drop the constant columns (Z_CostContact = 3, Z_Revenue = 11; needed later for Section 3)
+    Result = Table.RemoveColumns(AddAgeGroup, {"Z_CostContact", "Z_Revenue"})
+in
+    Result
