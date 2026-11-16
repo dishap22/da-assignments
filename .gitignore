@@ -6,6 +6,7 @@ warehousing-cubes/Data/
 association-rules/data/
 # a4 outputs (predictions and cv tables) are kept
 !classification-clustering/results/*.csv
+!classification-clustering/7_marketing_cleaned.csv
 __pycache__/
 classification-clustering/report/
 classification-clustering/data/
