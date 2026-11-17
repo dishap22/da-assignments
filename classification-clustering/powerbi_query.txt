@@ -1,3 +1,5 @@
+// Power BI query for the table named clean
+
 let
     Source = Raw,
 
@@ -23,8 +25,12 @@ let
     IncomeImputed = Table.TransformColumns(IncomeFlag,
         {{"Income", each if _ = null then IncomeMedian else _, Int64.Type}}),
 
-    // 5. Derived features
-    AddAge = Table.AddColumn(IncomeImputed, "Age",
+    // 5. Remove duplicate records: identical on every column except ID (first occurrence kept)
+    DedupColumns = List.Select(Table.ColumnNames(IncomeImputed), each _ <> "ID"),
+    Deduped = Table.Distinct(IncomeImputed, DedupColumns),
+
+    // 6. Derived features
+    AddAge = Table.AddColumn(Deduped, "Age",
         each Date.Year(RefDate) - [Year_Birth], Int64.Type),
     AddTenure = Table.AddColumn(AddAge, "Customer_Tenure_Days",
         each Duration.Days(RefDate - [Dt_Customer]), Int64.Type),
@@ -35,7 +41,7 @@ let
     AddChildren = Table.AddColumn(AddPurchases, "Total_Children",
         each [Kidhome] + [Teenhome], Int64.Type),
 
-    // 6. Helper columns for slicers
+    // 7. Helper columns for slicers
     AddMaritalGroup = Table.AddColumn(AddChildren, "Marital_Group",
         each if [Marital_Status] = "Married" or [Marital_Status] = "Together" then "Partner" else "Single", type text),
     AddIncomeBand = Table.AddColumn(AddMaritalGroup, "Income_Band",
@@ -50,7 +56,33 @@ let
              else if [Age] < 65 then "3. 50-64"
              else "4. 65+", type text),
 
-    // 7. Drop the constant columns (Z_CostContact = 3, Z_Revenue = 11; needed later for Section 3)
+    // 8. Drop the constant columns (Z_CostContact = 3, Z_Revenue = 11; needed later for Section 3)
     Result = Table.RemoveColumns(AddAgeGroup, {"Z_CostContact", "Z_Revenue"})
 in
     Result
+
+
+
+// Powerbi query for the Audit table
+
+let
+    RemovedBirth = Table.RowCount(Table.SelectRows(Raw, each [Year_Birth] < 1920)),
+    RemovedIncome = Table.RowCount(Table.SelectRows(Raw, each [Income] <> null and [Income] > 200000)),
+    RemovedMarital = Table.RowCount(Table.SelectRows(Raw, each [Marital_Status] = "Absurd" or [Marital_Status] = "YOLO")),
+    RemovedDup = Table.RowCount(Raw) - RemovedBirth - RemovedIncome - RemovedMarital - Table.RowCount(Clean),
+    Audit = #table(
+        type table [Order = Int64.Type, Step = text, #"Rows/values affected" = Int64.Type],
+        {
+            {1, "Raw rows", Table.RowCount(Raw)},
+            {2, "Year_Birth < 1920 (removed)", RemovedBirth},
+            {3, "Income > 200,000 (removed)", RemovedIncome},
+            {4, "Marital_Status Absurd/YOLO (removed)", RemovedMarital},
+            {5, "Marital_Status Alone -> Single", Table.RowCount(Table.SelectRows(Raw, each [Marital_Status] = "Alone"))},
+            {6, "Education 2n Cycle -> Master", Table.RowCount(Table.SelectRows(Raw, each [Education] = "2n Cycle"))},
+            {7, "Missing Income (imputed with median)", Table.RowCount(Table.SelectRows(Raw, each [Income] = null))},
+            {8, "Duplicate rows, identical except ID (removed)", RemovedDup},
+            {9, "Final rows (Clean)", Table.RowCount(Clean)}
+        }
+    )
+in
+    Audit
